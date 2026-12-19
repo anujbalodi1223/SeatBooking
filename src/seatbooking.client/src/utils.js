@@ -1,0 +1,33 @@
+export const formatPrice = (amount) => `₹${Number(amount).toLocaleString('en-IN')}`
+
+export const formatDateTime = (value) =>
+  new Date(value).toLocaleString('en-IN', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+  })
+
+export const dateParts = (value) => {
+  const d = new Date(value)
+  return {
+    day: d.getDate(),
+    month: d.toLocaleString('en-IN', { month: 'short' }).toUpperCase(),
+  }
+}
+
+export const toDateTimeInput = (value) => {
+  const d = new Date(value)
+  const local = new Date(d.getTime() - d.getTimezoneOffset() * 60000)
+  return local.toISOString().slice(0, 16)
+}
+
+export const priceRange = (min, max) => (min === max ? formatPrice(min) : `${formatPrice(min)} - ${formatPrice(max)}`)
+
+export const formatCountdown = (totalSeconds) => {
+  const s = Math.max(0, totalSeconds)
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
+}
+
+export const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`
