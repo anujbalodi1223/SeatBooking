@@ -4,6 +4,7 @@ import { getErrorMessage } from '../api/client'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
 import { ErrorBox } from '../components/Status'
+import { DEMO_ADMIN, pageAfterLogin } from '../utils'
 
 export default function LoginPage() {
   const { login, isLoggedIn } = useAuth()
@@ -16,7 +17,8 @@ export default function LoginPage() {
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
 
-  const from = location.state?.from || '/'
+  const from = pageAfterLogin(location.state?.from)
+  const notice = location.state?.notice
 
   useEffect(() => {
     emailRef.current?.focus()
@@ -46,6 +48,7 @@ export default function LoginPage() {
       <p className="muted">Log in to book seats and see your tickets.</p>
 
       <form className="form-card" onSubmit={handleSubmit}>
+        {notice && <p className="notice-box">{notice}</p>}
         <ErrorBox message={error} />
 
         <label>
@@ -54,7 +57,12 @@ export default function LoginPage() {
         </label>
 
         <label>
-          Password
+          <span className="label-row">
+            Password
+            <Link to="/forgot-password" className="text-link small">
+              Forgot password?
+            </Link>
+          </span>
           <input name="password" type="password" value={form.password} onChange={handleChange} required />
         </label>
 
@@ -69,10 +77,22 @@ export default function LoginPage() {
           </Link>
         </p>
 
-        {import.meta.env.DEV && (
-          <p className="dev-hint">Dev admin: admin@seatbooking.dev / Admin@123</p>
-        )}
       </form>
+
+      <div className="demo-box">
+        <div>
+          <strong>Trying out the demo?</strong>
+          <p>
+            Admin login: <code>{DEMO_ADMIN.email}</code> / <code>{DEMO_ADMIN.password}</code>
+          </p>
+          <Link to="/guide" className="text-link small">
+            What can the admin do?
+          </Link>
+        </div>
+        <button type="button" className="btn btn-outline btn-small" onClick={() => setForm(DEMO_ADMIN)}>
+          Use admin
+        </button>
+      </div>
     </div>
   )
 }

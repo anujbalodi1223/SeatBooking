@@ -13,6 +13,9 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
         builder.Property(u => u.PasswordHash).IsRequired();
         builder.Property(u => u.Role).HasMaxLength(20).IsRequired();
 
+        builder.Property(u => u.PasswordResetTokenHash).HasMaxLength(64);
+
         builder.HasIndex(u => u.Email).IsUnique();
+        builder.HasIndex(u => u.PasswordResetTokenHash);
     }
 }

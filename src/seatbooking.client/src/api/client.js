@@ -47,6 +47,8 @@ export const authApi = {
   login: (payload) => api.post('/api/auth/login', payload).then((res) => res.data),
   register: (payload) => api.post('/api/auth/register', payload).then((res) => res.data),
   me: () => api.get('/api/auth/me').then((res) => res.data),
+  forgotPassword: (email) => api.post('/api/auth/forgot-password', { email }).then((res) => res.data),
+  resetPassword: (token, newPassword) => api.post('/api/auth/reset-password', { token, newPassword }),
 }
 
 export const eventsApi = {
@@ -66,6 +68,7 @@ export const bookingsApi = {
   createPayment: (reference) => api.post(`/api/bookings/${reference}/payment`).then((res) => res.data),
   confirm: (reference, payment = {}) =>
     api.post(`/api/bookings/${reference}/confirm`, payment).then((res) => res.data),
+  syncPayment: (reference) => api.post(`/api/bookings/${reference}/sync-payment`).then((res) => res.data),
   releaseHold: (reference) => api.delete(`/api/bookings/${reference}/hold`),
   getByReference: (reference) => api.get(`/api/bookings/${reference}`).then((res) => res.data),
   getMine: () => api.get('/api/bookings/mine').then((res) => res.data),
@@ -92,6 +95,7 @@ export function getErrorMessage(err) {
   if (data?.title) return data.title
   if (err?.response?.status === 401) return 'Please log in to continue.'
   if (err?.response?.status === 403) return "You don't have permission to do that."
+  if (err?.response?.status === 429) return 'Too many attempts. Please wait a few minutes and try again.'
   if (!err?.response) return 'Cannot reach the server. Is the API running?'
   return 'Something went wrong. Please try again.'
 }

@@ -11,6 +11,9 @@ public class EmailOptions
     public string Password { get; set; } = string.Empty;
     public string From { get; set; } = "no-reply@seatbooking.dev";
     public string FromName { get; set; } = "SeatBooking";
+
+    // where replies go; empty means replies go to From
+    public string ReplyTo { get; set; } = string.Empty;
     public string PickupFolder { get; set; } = "emails";
 
     public string ClientUrl { get; set; } = "http://localhost:5173";

@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using SeatBooking.Application.Auth;
 using SeatBooking.Server.Auth;
 
@@ -27,6 +28,22 @@ public class AuthController : ControllerBase
     public async Task<ActionResult<AuthResponse>> Login(LoginRequest request, CancellationToken ct)
     {
         return Ok(await _authService.LoginAsync(request, ct));
+    }
+
+    [HttpPost("forgot-password")]
+    [EnableRateLimiting(RateLimits.PasswordReset)]
+    public async Task<IActionResult> ForgotPassword(ForgotPasswordRequest request, CancellationToken ct)
+    {
+        await _authService.ForgotPasswordAsync(request.Email, ct);
+        return Ok(new { message = "If an account exists for this email, a reset link has been sent." });
+    }
+
+    [HttpPost("reset-password")]
+    [EnableRateLimiting(RateLimits.PasswordReset)]
+    public async Task<IActionResult> ResetPassword(ResetPasswordRequest request, CancellationToken ct)
+    {
+        await _authService.ResetPasswordAsync(request, ct);
+        return NoContent();
     }
 
     [Authorize]

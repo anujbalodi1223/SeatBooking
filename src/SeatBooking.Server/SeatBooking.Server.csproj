@@ -26,7 +26,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\SeatBooking.Infrastructure\SeatBooking.Infrastructure.csproj" />
-    <ProjectReference Include="..\seatbooking.client\seatbooking.client.esproj">
+    <!-- the Docker build compiles the React app in its own stage, see Dockerfile -->
+    <ProjectReference Include="..\seatbooking.client\seatbooking.client.esproj" Condition=" '$(SkipClientBuild)' != 'true' ">
       <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
     </ProjectReference>
   </ItemGroup>

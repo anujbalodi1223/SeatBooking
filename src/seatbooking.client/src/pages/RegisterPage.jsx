@@ -4,6 +4,7 @@ import { getErrorMessage } from '../api/client'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
 import { ErrorBox } from '../components/Status'
+import { pageAfterLogin } from '../utils'
 
 export default function RegisterPage() {
   const { register, isLoggedIn } = useAuth()
@@ -15,7 +16,7 @@ export default function RegisterPage() {
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
 
-  const from = location.state?.from || '/'
+  const from = pageAfterLogin(location.state?.from)
 
   if (isLoggedIn) return <Navigate to={from} replace />
 

@@ -161,6 +161,30 @@ public class BookingService : IBookingService
             booking.PaymentProvider = "Demo";
         }
 
+        return await MarkConfirmedAsync(booking, ct);
+    }
+
+    public async Task<BookingDto> SyncPaymentAsync(string reference, int userId, CancellationToken ct = default)
+    {
+        var booking = await LoadOwnBookingAsync(reference, userId, ct);
+
+        if (booking.Status != BookingStatus.Pending || !_payments.IsEnabled || booking.PaymentOrderId is null)
+            return ToDto(booking, booking.Event!, booking.User!);
+
+        var paymentId = await _payments.FindSuccessfulPaymentAsync(booking.PaymentOrderId, ct);
+        if (paymentId is null)
+            return ToDto(booking, booking.Event!, booking.User!);
+
+        _logger.LogInformation("Found payment {PaymentId} for {Reference} through Razorpay", paymentId, booking.Reference);
+
+        booking.PaymentProvider = "Razorpay";
+        booking.PaymentId = paymentId;
+
+        return await MarkConfirmedAsync(booking, ct);
+    }
+
+    private async Task<BookingDto> MarkConfirmedAsync(Booking booking, CancellationToken ct)
+    {
         if (booking.IsHoldExpired(DateTime.UtcNow))
         {
             if (booking.PaymentId is not null)
@@ -182,6 +206,12 @@ public class BookingService : IBookingService
         }
         catch (DbUpdateConcurrencyException)
         {
+            // the same payment was confirmed by another request at the same moment
+            _db.ChangeTracker.Clear();
+            var current = await BookingsWithDetails().AsNoTracking().FirstAsync(b => b.Id == booking.Id, ct);
+            if (current.Status == BookingStatus.Confirmed)
+                return ToDto(current, current.Event!, current.User!);
+
             throw new ConflictException("Your hold expired while confirming. Please pick your seats again.");
         }
 
@@ -350,6 +380,26 @@ public class BookingService : IBookingService
 
         foreach (var booking in expired)
         {
+            if (_payments.IsEnabled && booking.PaymentOrderId is not null)
+            {
+                try
+                {
+                    var paymentId = await _payments.FindSuccessfulPaymentAsync(booking.PaymentOrderId, ct);
+                    if (paymentId is not null)
+                    {
+                        // paid, but the browser never confirmed it: refund instead of keeping the money
+                        _logger.LogWarning("Hold {Reference} expired after payment {PaymentId}, refunding", booking.Reference, paymentId);
+                        await _payments.RefundAsync(paymentId, (long)(booking.TotalAmount * 100), ct);
+                    }
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                {
+                    // Razorpay not reachable, keep the hold and try again on the next run
+                    _logger.LogError(ex, "Could not check payment for expired hold {Reference}", booking.Reference);
+                    continue;
+                }
+            }
+
             RemoveHold(booking);
 
             try

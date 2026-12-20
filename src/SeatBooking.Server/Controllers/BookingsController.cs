@@ -39,6 +39,13 @@ public class BookingsController : ControllerBase
         return Ok(await _bookingService.ConfirmAsync(reference, User.GetUserId(), request, ct));
     }
 
+    // fallback when the payment went through but the browser didn't get to call confirm
+    [HttpPost("{reference}/sync-payment")]
+    public async Task<ActionResult<BookingDto>> SyncPayment(string reference, CancellationToken ct)
+    {
+        return Ok(await _bookingService.SyncPaymentAsync(reference, User.GetUserId(), ct));
+    }
+
     [HttpDelete("{reference}/hold")]
     public async Task<IActionResult> ReleaseHold(string reference, CancellationToken ct)
     {

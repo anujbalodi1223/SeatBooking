@@ -35,6 +35,7 @@ Work in progress.
 
 **Payments**
 - Razorpay checkout: the server creates the order and verifies the payment signature before confirming
+- If the browser never reports back after paying, the server asks Razorpay whether the order was paid and confirms the booking. Paid holds that expire are refunded automatically
 - Demo mode when no Razorpay keys are set, so the app works out of the box
 
 **Tickets and entry**
@@ -47,7 +48,8 @@ Work in progress.
 
 **Other**
 - Register / login with JWT (roles: User, Admin), users only see their own bookings
-- Confirmation and cancellation emails, sent from a background queue
+- Forgot password: a one-time reset link valid for 30 minutes. Only a SHA-256 hash of the token is stored, the response never says whether an email has an account, and the endpoints are rate limited per IP
+- Confirmation, cancellation and password emails, sent from a background queue
 - Global exception handler returning ProblemDetails
 - Swagger with Bearer token support
 
@@ -88,6 +90,19 @@ dotnet user-secrets set "Email:Password" "<app password>" --project src/SeatBook
 dotnet user-secrets set "Email:From" "you@gmail.com" --project src/SeatBooking.Server
 ```
 
+## Running with Docker
+
+Needs [Docker Desktop](https://www.docker.com/products/docker-desktop/). This starts the app and a SQL Server container,
+creates the database and seeds the demo data.
+
+```bash
+cp .env.example .env      # then fill in SQL_PASSWORD, JWT_KEY and TICKETS_KEY
+docker compose up --build
+```
+
+Open http://localhost:8080 and log in as `admin@seatbooking.dev` / `Admin@123`.
+Stop with `Ctrl+C`; `docker compose down -v` also deletes the database.
+
 ## Project structure
 
 ```
@@ -97,9 +112,21 @@ src/
   SeatBooking.Infrastructure  EF Core, services, Razorpay, email, background jobs
   SeatBooking.Server          API controllers, JWT setup, startup, exception handler
   seatbooking.client          React app (Vite)
+tests/
+  SeatBooking.Tests           xUnit tests for booking, payment, cancel, check-in and ticket codes
 ```
+
+## Tests
+
+```bash
+dotnet test
+```
+
+The booking tests run `BookingService` against the EF Core in-memory database with a fake
+payment gateway and email queue, so they need no SQL Server, Razorpay account or SMTP server.
+They cover seat holds and conflicts, expired holds, Razorpay signature checks, refunds,
+the payment status sync, cancellation rules and ticket check-in.
 
 ## Planned
 
 - Live seat updates with SignalR
-- Unit tests, Docker, GitHub Actions

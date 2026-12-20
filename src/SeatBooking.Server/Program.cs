@@ -48,6 +48,21 @@ builder.Services
     });
 
 builder.Services.AddAuthorization();
+builder.Services.AddAppRateLimits();
+
+// index.html must never be cached, otherwise the browser keeps loading an old build of the React app.
+// Files in /assets have a hash in their name, so they can be cached for a long time.
+builder.Services.Configure<StaticFileOptions>(options =>
+{
+    options.OnPrepareResponse = context =>
+    {
+        var headers = context.Context.Response.Headers;
+        if (context.File.Name == "index.html")
+            headers.CacheControl = "no-cache, no-store, must-revalidate";
+        else if (context.Context.Request.Path.StartsWithSegments("/assets"))
+            headers.CacheControl = "public, max-age=31536000, immutable";
+    };
+});
 
 builder.Services.AddSwaggerGen(options =>
 {
@@ -91,16 +106,19 @@ app.UseStaticFiles(new StaticFileOptions
     RequestPath = "/uploads"
 });
 
-if (app.Environment.IsDevelopment())
-{
+//For Docker Added by Anuj
+if (app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("Database:SetupOnStartup"))
     await DevDatabaseSetup.RunAsync(app);
 
+if (app.Environment.IsDevelopment())
+{
     app.UseSwagger();
     app.UseSwaggerUI();
 }
 
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter();
 app.MapControllers();
 
 app.MapFallbackToFile("/index.html");

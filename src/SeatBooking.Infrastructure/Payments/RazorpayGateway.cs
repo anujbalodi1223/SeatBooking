@@ -47,6 +47,19 @@ public class RazorpayGateway : IPaymentGateway
         return order is null ? null : new GatewayOrderDetails(order.Id, order.Receipt, order.Amount);
     }
 
+    public async Task<string?> FindSuccessfulPaymentAsync(string orderId, CancellationToken ct = default)
+    {
+        var response = await _http.GetAsync($"orders/{Uri.EscapeDataString(orderId)}/payments", ct);
+        if (!response.IsSuccessStatusCode)
+            return null;
+
+        var list = await response.Content.ReadFromJsonAsync<RazorpayPaymentList>(cancellationToken: ct);
+
+        return list?.Items
+            .FirstOrDefault(p => p.Status is "captured" or "authorized")
+            ?.Id;
+    }
+
     // Razorpay signs "order_id|payment_id" with our key secret (HMAC SHA256, hex)
     public bool IsValidSignature(string orderId, string paymentId, string signature)
     {
@@ -66,6 +79,12 @@ public class RazorpayGateway : IPaymentGateway
     }
 
     private record RazorpayEntity([property: JsonPropertyName("id")] string Id);
+
+    private record RazorpayPaymentList([property: JsonPropertyName("items")] List<RazorpayPayment> Items);
+
+    private record RazorpayPayment(
+        [property: JsonPropertyName("id")] string Id,
+        [property: JsonPropertyName("status")] string Status);
 
     private record RazorpayOrder(
         [property: JsonPropertyName("id")] string Id,

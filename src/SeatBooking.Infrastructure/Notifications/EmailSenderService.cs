@@ -34,6 +34,9 @@ public class EmailSenderService : BackgroundService
                 };
                 message.To.Add(email.To);
 
+                if (!string.IsNullOrWhiteSpace(_options.ReplyTo))
+                    message.ReplyToList.Add(_options.ReplyTo);
+
                 using var client = CreateClient();
                 await client.SendMailAsync(message, stoppingToken);
 

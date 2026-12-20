@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { bookingsApi, getErrorMessage, paymentsApi } from '../api/client'
 import useFetch from '../hooks/useFetch'
@@ -22,6 +22,48 @@ export default function CheckoutPage() {
   const secondsLeft = useCountdown(booking?.holdExpiresAt)
   const [paying, setPaying] = useState(false)
   const [releasing, setReleasing] = useState(false)
+  const [checking, setChecking] = useState(false)
+  const [payError, setPayError] = useState('')
+  const [attempted, setAttempted] = useState(false)
+  const checkedOnLoad = useRef(false)
+
+  const goToTicket = useCallback(
+    (confirmed) => {
+      showToast(`Booked ${confirmed.seats.join(', ')}!`)
+      navigate(`/bookings/${confirmed.reference}`, { replace: true })
+    },
+    [navigate, showToast],
+  )
+
+  // Asks the server to check with Razorpay whether this booking was paid.
+  // Covers the case where the payment went through but the popup never reported back.
+  const checkPaymentStatus = useCallback(async () => {
+    try {
+      const latest = await bookingsApi.syncPayment(reference)
+      if (latest.status === 'Confirmed') {
+        goToTicket(latest)
+        return true
+      }
+    } catch (err) {
+      setPayError(getErrorMessage(err))
+    }
+    return false
+  }, [reference, goToTicket])
+
+  const isPending = booking?.status === 'Pending'
+
+  useEffect(() => {
+    if (!isPending || paymentMode !== 'razorpay' || checkedOnLoad.current) return
+    checkedOnLoad.current = true
+    checkPaymentStatus()
+  }, [isPending, paymentMode, checkPaymentStatus])
+
+  // after a payment attempt that didn't confirm, keep checking for a little while
+  useEffect(() => {
+    if (!attempted || !isPending || paymentMode !== 'razorpay') return
+    const timer = setInterval(checkPaymentStatus, 10000)
+    return () => clearInterval(timer)
+  }, [attempted, isPending, paymentMode, checkPaymentStatus])
 
   if (loading) return <Spinner />
 
@@ -41,26 +83,37 @@ export default function CheckoutPage() {
   const expired = secondsLeft <= 0
   const urgent = secondsLeft <= 60
 
+  const handleCheck = async () => {
+    setChecking(true)
+    setPayError('')
+    const paid = await checkPaymentStatus()
+    if (!paid) setPayError((prev) => prev || "We couldn't find a payment for this booking yet. If you just paid, wait a few seconds and check again.")
+    setChecking(false)
+  }
+
   const handlePay = async () => {
     setPaying(true)
+    setPayError('')
     try {
       // the Razorpay order is created only here, once per click
       const order = await bookingsApi.createPayment(booking.reference)
 
       let payment = {}
       if (order.mode === 'razorpay') {
+        setAttempted(true)
         payment = await openRazorpayCheckout(order)
+
+        // popup closed without reporting a payment: it may still have gone through
         if (!payment) {
-          setPaying(false)
+          if (!(await checkPaymentStatus())) setPaying(false)
           return
         }
       }
 
-      const confirmed = await bookingsApi.confirm(booking.reference, payment)
-      showToast(`Booked ${confirmed.seats.join(', ')}!`)
-      navigate(`/bookings/${confirmed.reference}`, { replace: true })
+      goToTicket(await bookingsApi.confirm(booking.reference, payment))
     } catch (err) {
-      showToast(err.response ? getErrorMessage(err) : err.message, 'error')
+      if (await checkPaymentStatus()) return
+      setPayError(err.response ? getErrorMessage(err) : err.message)
       setPaying(false)
     }
   }
@@ -126,6 +179,14 @@ export default function CheckoutPage() {
         <button type="button" className="btn btn-block btn-pay" onClick={handlePay} disabled={paying || expired}>
           {paying ? 'Processing payment...' : `Pay ${formatPrice(booking.totalAmount)}`}
         </button>
+
+        {payError && <p className="pay-error">{payError}</p>}
+
+        {paymentMode === 'razorpay' && (
+          <button type="button" className="link-btn check-btn" onClick={handleCheck} disabled={checking || paying}>
+            {checking ? 'Checking with Razorpay...' : 'Paid already? Check payment status'}
+          </button>
+        )}
 
         {paymentMode === 'demo' && (
           <p className="demo-note">

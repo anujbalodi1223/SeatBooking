@@ -31,3 +31,13 @@ export const formatCountdown = (totalSeconds) => {
 }
 
 export const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`
+
+// After login, go back only to pages anyone can open (an event or an admin page).
+// Bookings and tickets belong to one user, so after a login those go to the events list.
+export function pageAfterLogin(from) {
+  if (typeof from === 'string' && (from.startsWith('/events/') || from.startsWith('/admin'))) return from
+  return '/'
+}
+
+// seeded by the server on first start (DevDatabaseSetup), shown on the login page for people trying the demo
+export const DEMO_ADMIN = { email: 'admin@seatbooking.dev', password: 'Admin@123' }

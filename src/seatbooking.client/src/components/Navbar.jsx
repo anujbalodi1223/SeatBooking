@@ -21,6 +21,7 @@ export default function Navbar() {
           <NavLink to="/" end>
             Events
           </NavLink>
+          <NavLink to="/guide">How it works</NavLink>
 
           {isLoggedIn ? (
             <>

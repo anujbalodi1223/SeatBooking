@@ -48,13 +48,16 @@ public class DashboardService : IDashboardService
             })
             .ToList();
 
-        var byCategory = await _db.Seats
-            .AsNoTracking()
-            .Where(s => s.Status == SeatStatus.Booked)
-            .GroupBy(s => s.Category!.Name)
-            .Select(g => new CategoryRevenueDto(g.Key, g.Sum(s => s.Category!.Price), g.Count()))
-            .OrderByDescending(c => c.Revenue)
-            .ToListAsync(ct);
+        // sort on the anonymous type: EF can't translate ordering by a property of a record built with a constructor
+        var byCategory = (await _db.Seats
+                .AsNoTracking()
+                .Where(s => s.Status == SeatStatus.Booked)
+                .GroupBy(s => s.Category!.Name)
+                .Select(g => new { Name = g.Key, Revenue = g.Sum(s => s.Category!.Price), Tickets = g.Count() })
+                .OrderByDescending(c => c.Revenue)
+                .ToListAsync(ct))
+            .Select(c => new CategoryRevenueDto(c.Name, c.Revenue, c.Tickets))
+            .ToList();
 
         var events = await _db.Events
             .AsNoTracking()

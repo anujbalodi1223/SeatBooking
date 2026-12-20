@@ -13,6 +13,9 @@ public interface IPaymentGateway
 
     Task<GatewayOrderDetails?> GetOrderAsync(string orderId, CancellationToken ct = default);
 
+    // id of a successful (authorized or captured) payment for the order, if there is one
+    Task<string?> FindSuccessfulPaymentAsync(string orderId, CancellationToken ct = default);
+
     bool IsValidSignature(string orderId, string paymentId, string signature);
 
     Task<string?> RefundAsync(string paymentId, long amountInPaise, CancellationToken ct = default);
