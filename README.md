@@ -1,16 +1,26 @@
 # SeatBooking
 
+[![CI](https://github.com/anujbalodi1223/SeatBooking/actions/workflows/ci.yml/badge.svg)](https://github.com/anujbalodi1223/SeatBooking/actions/workflows/ci.yml)
+![.NET 8](https://img.shields.io/badge/.NET-8-512BD4)
+![React 19](https://img.shields.io/badge/React-19-61DAFB)
+![SQL Server](https://img.shields.io/badge/SQL%20Server-EF%20Core-CC2927)
+![Docker](https://img.shields.io/badge/Docker-compose-2496ED)
+
 Event ticketing app. Users pick seats on a seat map, the seats are held for 10 minutes while they pay with Razorpay, and they get a QR code ticket that is scanned at the entry. Two people can never end up with the same seat.
 
 Built on the Visual Studio "React and ASP.NET Core" template: `SeatBooking.Server` (Web API) and `seatbooking.client` (React + Vite). Running the server also starts the React dev server.
 
-Work in progress.
-
 ## Screenshots
 
-![Events](docs/events.png)
-![Seat map](docs/seat-map.png)
-![Ticket](docs/ticket.png)
+![Intro screen](docs/intro.png)
+
+| Events | Seat map |
+|---|---|
+| ![Events](docs/events.png) | ![Seat map](docs/seat-map.png) |
+
+| Ticket with QR code | Admin dashboard |
+|---|---|
+| ![Ticket](docs/ticket.png) | ![Dashboard](docs/dashboard.png) |
 
 ## Tech
 
