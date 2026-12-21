@@ -19,8 +19,7 @@ function loadCheckout() {
   return loading
 }
 
-// Opens the Razorpay popup. Resolves with the payment ids on success,
-// resolves with null if the user closes the popup.
+// gives null if user closes the popup
 export async function openRazorpayCheckout(order) {
   await loadCheckout()
 

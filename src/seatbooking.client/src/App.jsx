@@ -17,13 +17,13 @@ import IntroScreen from './components/IntroScreen'
 import { useAuth } from './context/AuthContext'
 import { EmptyState, Spinner } from './components/Status'
 
-// admin pages are only needed by admins, so they're split into their own chunk
+// admin pages lazy loaded, normal users never need them
 const CreateEventPage = lazy(() => import('./pages/CreateEventPage'))
 const EditEventPage = lazy(() => import('./pages/EditEventPage'))
 const DashboardPage = lazy(() => import('./pages/DashboardPage'))
 const CheckInPage = lazy(() => import('./pages/CheckInPage'))
 
-// links from emails (reset password, ticket) should open straight away
+// no intro when coming from email links
 const skipIntroOn = ['/reset-password', '/bookings/']
 
 const shouldShowIntro = (pathname) => !skipIntroOn.some((path) => pathname.startsWith(path))
@@ -44,7 +44,6 @@ export default function App() {
       {showIntro && <IntroScreen onDone={finishIntro} />}
       <Navbar />
       <main className="container">
-        {/* key resets the boundary when you navigate to another page */}
         <ErrorBoundary key={location.pathname}>
           <Suspense fallback={<Spinner />}>
             <Routes>

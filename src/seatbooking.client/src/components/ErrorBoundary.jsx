@@ -1,6 +1,6 @@
 import { Component } from 'react'
 
-// there is no hook for this yet, error boundaries still have to be class components
+// no hook for error boundary yet so class component
 export default class ErrorBoundary extends Component {
   state = { hasError: false }
 

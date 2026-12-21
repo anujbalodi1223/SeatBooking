@@ -35,8 +35,7 @@ export default function CheckoutPage() {
     [navigate, showToast],
   )
 
-  // Asks the server to check with Razorpay whether this booking was paid.
-  // Covers the case where the payment went through but the popup never reported back.
+  // popup sometimes doesnt return after paying, so ask server to check with razorpay
   const checkPaymentStatus = useCallback(async () => {
     try {
       const latest = await bookingsApi.syncPayment(reference)
@@ -58,7 +57,7 @@ export default function CheckoutPage() {
     checkPaymentStatus()
   }, [isPending, paymentMode, checkPaymentStatus])
 
-  // after a payment attempt that didn't confirm, keep checking for a little while
+  // keep checking every 10 sec after user tried to pay
   useEffect(() => {
     if (!attempted || !isPending || paymentMode !== 'razorpay') return
     const timer = setInterval(checkPaymentStatus, 10000)
@@ -95,7 +94,6 @@ export default function CheckoutPage() {
     setPaying(true)
     setPayError('')
     try {
-      // the Razorpay order is created only here, once per click
       const order = await bookingsApi.createPayment(booking.reference)
 
       let payment = {}
@@ -103,7 +101,7 @@ export default function CheckoutPage() {
         setAttempted(true)
         payment = await openRazorpayCheckout(order)
 
-        // popup closed without reporting a payment: it may still have gone through
+        // popup closed, payment may still be done so check once
         if (!payment) {
           if (!(await checkPaymentStatus())) setPaying(false)
           return

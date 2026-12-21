@@ -13,7 +13,7 @@ public static class RateLimits
         {
             options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
 
-            // 5 tries per IP every 15 minutes, enough for a real user, stops scripts guessing tokens or spamming emails
+            // 5 requests per IP in 15 min
             options.AddPolicy(PasswordReset, context =>
                 RateLimitPartition.GetFixedWindowLimiter(
                     context.Connection.RemoteIpAddress?.ToString() ?? "unknown",

@@ -26,13 +26,13 @@
 
   <ItemGroup>
     <ProjectReference Include="..\SeatBooking.Infrastructure\SeatBooking.Infrastructure.csproj" />
-    <!-- the Docker build compiles the React app in its own stage, see Dockerfile -->
+    <!-- docker builds react separately -->
     <ProjectReference Include="..\seatbooking.client\seatbooking.client.esproj" Condition=" '$(SkipClientBuild)' != 'true' ">
       <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
     </ProjectReference>
   </ItemGroup>
 
-  <!-- Debug builds run npm install when package.json changed since the last install -->
+  <!-- npm install only when package.json changes -->
   <Target Name="DebugEnsureNodeEnv" BeforeTargets="Build" Condition=" '$(Configuration)' == 'Debug' " Inputs="$(SpaRoot)package.json" Outputs="$(SpaRoot)node_modules\.install-stamp">
     <Exec Command="node --version" ContinueOnError="true">
       <Output TaskParameter="ExitCode" PropertyName="ErrorCode" />

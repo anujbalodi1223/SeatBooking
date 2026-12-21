@@ -55,8 +55,7 @@ public class BookingService : IBookingService
 
         var seatIds = request.SeatIds.Distinct().ToList();
 
-        // free up holds that are in the way: this user's earlier hold for the event
-        // (they went back and picked again) and expired holds on the requested seats
+        // remove user's old hold for this event + expired holds on these seats
         var holdsToRemove = await _db.Bookings
             .Include(b => b.Seats)
             .Where(b => b.EventId == ev.Id && b.Status == BookingStatus.Pending)
@@ -105,7 +104,7 @@ public class BookingService : IBookingService
         }
         catch (DbUpdateConcurrencyException)
         {
-            // RowVersion changed, someone grabbed one of these seats after we read them
+            // RowVersion changed, someone else booked these seats in between
             _logger.LogWarning("Seat conflict while holding seats for event {EventId}", ev.Id);
             throw new ConflictException("Some of these seats were just taken by someone else. Please pick again.");
         }
@@ -206,7 +205,7 @@ public class BookingService : IBookingService
         }
         catch (DbUpdateConcurrencyException)
         {
-            // the same payment was confirmed by another request at the same moment
+            // already confirmed by another request (double click etc)
             _db.ChangeTracker.Clear();
             var current = await BookingsWithDetails().AsNoTracking().FirstAsync(b => b.Id == booking.Id, ct);
             if (current.Status == BookingStatus.Confirmed)
@@ -237,8 +236,7 @@ public class BookingService : IBookingService
             throw new BadRequestException("Payment could not be verified.");
         }
 
-        // the signature proves Razorpay took the payment for that order,
-        // now make sure the order was created for this booking and amount
+        // signature ok, now check the order belongs to this booking and amount
         if (request.RazorpayOrderId != booking.PaymentOrderId)
         {
             var order = await _payments.GetOrderAsync(request.RazorpayOrderId, ct);
@@ -269,7 +267,7 @@ public class BookingService : IBookingService
             .AsNoTracking()
             .FirstOrDefaultAsync(b => b.Reference == reference && (isAdmin || b.UserId == userId), ct);
 
-        // other user's booking -> 404, not 403
+        // other user's booking -> 404
         if (booking is null || booking.IsHoldExpired(DateTime.UtcNow))
             return null;
 
@@ -330,7 +328,7 @@ public class BookingService : IBookingService
             }
             catch (Exception ex)
             {
-                // the cancel itself went through, the refund can be retried from the Razorpay dashboard
+                // cancel done, refund can be retried from razorpay dashboard
                 _logger.LogError(ex, "Refund failed for booking {Reference}", booking.Reference);
             }
         }
@@ -387,14 +385,14 @@ public class BookingService : IBookingService
                     var paymentId = await _payments.FindSuccessfulPaymentAsync(booking.PaymentOrderId, ct);
                     if (paymentId is not null)
                     {
-                        // paid, but the browser never confirmed it: refund instead of keeping the money
+                        // paid but never confirmed, refund it
                         _logger.LogWarning("Hold {Reference} expired after payment {PaymentId}, refunding", booking.Reference, paymentId);
                         await _payments.RefundAsync(paymentId, (long)(booking.TotalAmount * 100), ct);
                     }
                 }
                 catch (Exception ex) when (ex is not OperationCanceledException)
                 {
-                    // Razorpay not reachable, keep the hold and try again on the next run
+                    // razorpay not reachable, try again next run
                     _logger.LogError(ex, "Could not check payment for expired hold {Reference}", booking.Reference);
                     continue;
                 }
@@ -409,7 +407,7 @@ public class BookingService : IBookingService
             }
             catch (DbUpdateConcurrencyException)
             {
-                // paid at the last second, leave it alone
+                // paid just now, skip
                 foreach (var entry in _db.ChangeTracker.Entries().Where(e => e.State != EntityState.Unchanged).ToList())
                     entry.State = EntityState.Detached;
             }

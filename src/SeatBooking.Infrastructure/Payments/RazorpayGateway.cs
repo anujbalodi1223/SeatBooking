@@ -8,7 +8,6 @@ using SeatBooking.Application.Payments;
 
 namespace SeatBooking.Infrastructure.Payments;
 
-// Talks to the Razorpay REST API directly, docs: https://razorpay.com/docs/api/
 public class RazorpayGateway : IPaymentGateway
 {
     private readonly HttpClient _http;
@@ -60,7 +59,7 @@ public class RazorpayGateway : IPaymentGateway
             ?.Id;
     }
 
-    // Razorpay signs "order_id|payment_id" with our key secret (HMAC SHA256, hex)
+    // signature = HMAC SHA256 of "order_id|payment_id" with key secret
     public bool IsValidSignature(string orderId, string paymentId, string signature)
     {
         using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(_options.KeySecret));

@@ -17,7 +17,7 @@ export default function EventsPage() {
   const { data: events, loading, error, reload } = useFetch(eventsApi.getAll)
   const { isAdmin } = useAuth()
 
-  // search and sort live in the url (?q=comedy&sort=priceLow) so they survive refresh / back button
+  // search + sort kept in url so refresh/back button keeps them
   const [searchParams, setSearchParams] = useSearchParams()
   const search = searchParams.get('q') ?? ''
   const sortBy = SORTS[searchParams.get('sort')] ? searchParams.get('sort') : 'date'

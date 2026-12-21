@@ -77,7 +77,7 @@ export default function EventDetailsPage() {
     }
   }
 
-  // after a 409 the map reloads; once it has, point out the seats someone else took
+  // after 409, highlight seats someone else took
   useEffect(() => {
     if (lostSeatIds.current.length === 0 || !event) return
 

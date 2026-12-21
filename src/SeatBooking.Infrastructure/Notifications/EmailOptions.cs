@@ -4,7 +4,7 @@ public class EmailOptions
 {
     public const string SectionName = "Email";
 
-    // leave Host empty to save emails as .eml files in PickupFolder instead of sending them
+    // no Host = emails saved as .eml files, for local testing
     public string Host { get; set; } = string.Empty;
     public int Port { get; set; } = 587;
     public string UserName { get; set; } = string.Empty;
@@ -12,7 +12,6 @@ public class EmailOptions
     public string From { get; set; } = "no-reply@seatbooking.dev";
     public string FromName { get; set; } = "SeatBooking";
 
-    // where replies go; empty means replies go to From
     public string ReplyTo { get; set; } = string.Empty;
     public string PickupFolder { get; set; } = "emails";
 

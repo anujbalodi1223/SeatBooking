@@ -14,7 +14,7 @@ public class Event
     public ICollection<EventCategory> Categories { get; set; } = new List<EventCategory>();
     public ICollection<Seat> Seats { get; set; } = new List<Seat>();
 
-    // categories are laid out front to back, e.g. Gold (2 rows) -> A, B; Silver (3 rows) -> C, D, E
+    // rows given front to back, Gold 2 rows = A,B then Silver = C,D..
     public void AddCategory(string name, decimal price, int rows, int seatsPerRow)
     {
         var category = new EventCategory { Name = name, Price = price, SortOrder = Categories.Count };

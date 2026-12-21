@@ -5,8 +5,7 @@ using SeatBooking.Application.Tickets;
 
 namespace SeatBooking.Infrastructure.Tickets;
 
-// Ticket code = "SB.<reference>.<signature>". The signature stops anyone from
-// making a valid QR code by just guessing a booking reference.
+// code = SB.<ref>.<signature>, signature so nobody can make fake qr from a reference
 public class TicketCodeService : ITicketCodeService
 {
     private const string Prefix = "SB";

@@ -35,7 +35,7 @@ export default function ConfirmDialog({
 
   if (!open) return null
 
-  // rendered into <body> so it isn't clipped or stacked under the page's own layout
+  // portal to body so parent overflow doesnt cut the dialog
   return createPortal(
     <div className="dialog-backdrop" onClick={() => !busy && onClose()}>
       <div

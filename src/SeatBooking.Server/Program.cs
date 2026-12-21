@@ -29,7 +29,7 @@ builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
-        // keep "sub" / "role" claim names as they are in the token
+        // keep claim names as it is (sub, role)
         options.MapInboundClaims = false;
 
         options.TokenValidationParameters = new TokenValidationParameters
@@ -50,8 +50,7 @@ builder.Services
 builder.Services.AddAuthorization();
 builder.Services.AddAppRateLimits();
 
-// index.html must never be cached, otherwise the browser keeps loading an old build of the React app.
-// Files in /assets have a hash in their name, so they can be cached for a long time.
+// no cache for index.html, else browser keeps old react build
 builder.Services.Configure<StaticFileOptions>(options =>
 {
     options.OnPrepareResponse = context =>
@@ -90,7 +89,7 @@ builder.Services.AddSwaggerGen(options =>
 
 var app = builder.Build();
 
-// fail on startup instead of on the first booking if Tickets:Key is missing
+// check Tickets:Key on startup itself
 app.Services.GetRequiredService<ITicketCodeService>();
 
 app.UseExceptionHandler();

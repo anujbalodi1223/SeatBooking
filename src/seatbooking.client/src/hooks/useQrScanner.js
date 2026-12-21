@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import jsQR from 'jsqr'
 
-// Keeps the camera running while `cameraOn`, and calls onScan(text) when a QR code is seen.
-// While `paused` (e.g. a result is on screen) frames are ignored but the camera stays on.
+// camera stays on while cameraOn, calls onScan when a qr is read (ignored while paused)
 export default function useQrScanner(cameraOn, paused, onScan) {
   const videoRef = useRef(null)
   const canvasRef = useRef(null)

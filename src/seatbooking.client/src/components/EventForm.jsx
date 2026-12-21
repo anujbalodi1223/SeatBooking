@@ -107,7 +107,7 @@ export default function EventForm({ initialValues, showLayout, submitLabel, savi
         ...form,
         categories: categories.map(({ key: _key, ...c }) => c),
         imageUrl: finalImageUrl,
-        startsAt: new Date(form.startsAt).toISOString(), // local time -> UTC
+        startsAt: new Date(form.startsAt).toISOString(),
       })
     } catch (err) {
       setError(getErrorMessage(err))

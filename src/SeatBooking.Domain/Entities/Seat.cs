@@ -13,7 +13,7 @@ public class Seat
 
     public int? BookingId { get; set; }
 
-    // concurrency token, stops two people booking the same seat
+    // RowVersion - stops 2 users booking same seat
     public byte[] RowVersion { get; set; } = [];
 
     public Event? Event { get; set; }

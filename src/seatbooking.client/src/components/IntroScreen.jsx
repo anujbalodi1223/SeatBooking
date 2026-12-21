@@ -4,8 +4,6 @@ const SHOW_MS = 3200
 const FADE_MS = 500
 const ROWS = [6, 8, 10, 12]
 
-// Full screen intro shown every time the app is opened or refreshed, like a streaming app.
-// Click anywhere to skip it.
 export default function IntroScreen({ onDone }) {
   const [leaving, setLeaving] = useState(false)
 

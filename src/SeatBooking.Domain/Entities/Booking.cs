@@ -15,7 +15,7 @@ public class Booking
     public decimal TotalAmount { get; set; }
     public BookingStatus Status { get; set; } = BookingStatus.Pending;
 
-    // seats are released on cancel, so the labels are kept here for the ticket history
+    // seats get released on cancel, labels kept for history
     public string SeatLabels { get; set; } = string.Empty;
 
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;

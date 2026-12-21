@@ -20,7 +20,7 @@ public class AppDbContext : DbContext
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
     }
 
-    // dates are stored as UTC, mark them as UTC when reading so the API returns them with a "Z"
+    // dates saved in UTC, read back as UTC so api sends them with Z
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
         configurationBuilder.Properties<DateTime>().HaveConversion<UtcDateTimeConverter>();

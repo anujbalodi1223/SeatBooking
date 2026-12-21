@@ -4,7 +4,7 @@ const api = axios.create({ timeout: 10000 })
 
 export const AUTH_STORAGE_KEY = 'auth'
 
-// read on load so the first request after a refresh already has the token
+// read token on load so user stays logged in after refresh
 let authToken = readSavedToken()
 let onUnauthorized = null
 

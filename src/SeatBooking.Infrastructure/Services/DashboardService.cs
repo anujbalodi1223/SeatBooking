@@ -28,7 +28,7 @@ public class DashboardService : IDashboardService
         var ticketsSold = await _db.Seats.CountAsync(s => s.Status == SeatStatus.Booked, ct);
         var upcomingEvents = await _db.Events.CountAsync(e => e.StartsAt > now, ct);
 
-        // last 14 days in the admin's own time zone, so "today" matches their clock
+        // last 14 days as per admin timezone
         var offset = TimeSpan.FromMinutes(utcOffsetMinutes);
         var today = DateOnly.FromDateTime(now + offset);
         var firstDay = today.AddDays(-(Days - 1));
@@ -48,7 +48,7 @@ public class DashboardService : IDashboardService
             })
             .ToList();
 
-        // sort on the anonymous type: EF can't translate ordering by a property of a record built with a constructor
+        // EF cant translate OrderBy on record constructor, so anonymous type first
         var byCategory = (await _db.Seats
                 .AsNoTracking()
                 .Where(s => s.Status == SeatStatus.Booked)

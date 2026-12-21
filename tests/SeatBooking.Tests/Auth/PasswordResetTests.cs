@@ -41,7 +41,7 @@ public class PasswordResetTests
         _db.SaveChanges();
     }
 
-    // pulls the token out of the link in the email, like a user clicking it
+    // get token from the link in email
     private string TokenFromEmail()
     {
         var body = _emails.Sent.Last().HtmlBody;

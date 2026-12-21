@@ -33,8 +33,7 @@ const SeatMap = forwardRef(function SeatMap({ seats, categories, selectedIds, on
 
   const colorOf = useMemo(() => Object.fromEntries(categories.map((c, i) => [c.id, i])), [categories])
 
-  // wide layouts overflow: start scrolled to the middle (in front of the stage).
-  // layout effect so the user never sees the map jump from the left edge.
+  // scroll to middle so map starts in front of stage (layout effect so it doesnt jump)
   useLayoutEffect(() => {
     const el = scrollRef.current
     if (el) el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2
@@ -52,7 +51,7 @@ const SeatMap = forwardRef(function SeatMap({ seats, categories, selectedIds, on
 
         buttons.forEach((btn) => {
           btn.classList.remove('seat-flash')
-          void btn.offsetWidth // restart the animation if it's already running
+          void btn.offsetWidth
           btn.classList.add('seat-flash')
           setTimeout(() => btn.classList.remove('seat-flash'), 2000)
         })

@@ -3,8 +3,7 @@ using SeatBooking.Application.Notifications;
 
 namespace SeatBooking.Infrastructure.Notifications;
 
-// Requests just drop emails in here and return. EmailSenderService sends them in the background,
-// so a slow SMTP server never slows down booking.
+// emails go in queue and EmailSenderService sends them, so api doesnt wait for smtp
 public class EmailQueue : IEmailQueue
 {
     private readonly Channel<EmailMessage> _channel = Channel.CreateUnbounded<EmailMessage>();

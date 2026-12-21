@@ -14,7 +14,6 @@ public class PaymentsController : ControllerBase
         _payments = payments;
     }
 
-    // lets the checkout page show "demo mode" before the user clicks Pay
     [HttpGet("mode")]
     public ActionResult<object> GetMode() => Ok(new { mode = _payments.IsEnabled ? "razorpay" : "demo" });
 }

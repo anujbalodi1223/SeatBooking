@@ -17,7 +17,7 @@ public class BookingsController : ControllerBase
         _bookingService = bookingService;
     }
 
-    // step 1: hold the seats for 10 minutes
+    // step 1 - hold seats
     [HttpPost]
     public async Task<ActionResult<BookingDto>> Hold(CreateBookingRequest request, CancellationToken ct)
     {
@@ -25,21 +25,21 @@ public class BookingsController : ControllerBase
         return CreatedAtAction(nameof(GetByReference), new { reference = booking.Reference }, booking);
     }
 
-    // step 2: create the payment (Razorpay order, or demo mode when no keys are set)
+    // step 2 - payment order
     [HttpPost("{reference}/payment")]
     public async Task<ActionResult<PaymentOrderDto>> CreatePayment(string reference, CancellationToken ct)
     {
         return Ok(await _bookingService.CreatePaymentOrderAsync(reference, User.GetUserId(), ct));
     }
 
-    // step 3: confirm after the payment succeeded
+    // step 3 - confirm
     [HttpPost("{reference}/confirm")]
     public async Task<ActionResult<BookingDto>> Confirm(string reference, ConfirmPaymentRequest request, CancellationToken ct)
     {
         return Ok(await _bookingService.ConfirmAsync(reference, User.GetUserId(), request, ct));
     }
 
-    // fallback when the payment went through but the browser didn't get to call confirm
+    // if browser missed confirm after payment
     [HttpPost("{reference}/sync-payment")]
     public async Task<ActionResult<BookingDto>> SyncPayment(string reference, CancellationToken ct)
     {

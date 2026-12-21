@@ -7,7 +7,7 @@ public class EventCategory
     public string Name { get; set; } = string.Empty;
     public decimal Price { get; set; }
 
-    // 0 = closest to the stage
+    // 0 = front rows
     public int SortOrder { get; set; }
 
     public Event? Event { get; set; }

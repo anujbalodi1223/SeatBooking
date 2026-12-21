@@ -21,7 +21,7 @@ public class BookingConfiguration : IEntityTypeConfiguration<Booking>
 
         builder.HasIndex(b => b.Reference).IsUnique();
 
-        // Restrict to avoid multiple cascade paths (Event -> Seat already cascades)
+        // Restrict, else sql server gives multiple cascade paths error
         builder.HasOne(b => b.Event)
             .WithMany()
             .HasForeignKey(b => b.EventId)

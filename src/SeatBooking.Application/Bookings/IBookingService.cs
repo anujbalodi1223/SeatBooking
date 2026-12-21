@@ -8,7 +8,6 @@ public interface IBookingService
 
     Task<BookingDto> ConfirmAsync(string reference, int userId, ConfirmPaymentRequest request, CancellationToken ct = default);
 
-    // asks the payment gateway if the booking was paid, in case the browser never told us
     Task<BookingDto> SyncPaymentAsync(string reference, int userId, CancellationToken ct = default);
 
     Task ReleaseHoldAsync(string reference, int userId, CancellationToken ct = default);

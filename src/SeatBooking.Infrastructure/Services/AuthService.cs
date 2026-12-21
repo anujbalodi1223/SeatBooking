@@ -76,7 +76,7 @@ public class AuthService : IAuthService
         return CreateResponse(user);
     }
 
-    // Always looks the same to the caller, so nobody can use it to find out which emails have accounts
+    // same response even if email not found, so nobody can check which emails exist
     public async Task ForgotPasswordAsync(string email, CancellationToken ct = default)
     {
         var normalized = email.Trim().ToLower();
@@ -90,7 +90,7 @@ public class AuthService : IAuthService
 
         var now = DateTime.UtcNow;
 
-        // a link was sent less than a minute ago, don't flood the inbox
+        // dont send again within 1 min
         if (user.PasswordResetExpiresAt is { } expires && expires - ResetLinkLifetime + ResendWait > now)
             return;
 
@@ -113,7 +113,7 @@ public class AuthService : IAuthService
 
         user.PasswordHash = _passwordHasher.HashPassword(user, request.NewPassword);
 
-        // one use only
+        // link works only once
         user.PasswordResetTokenHash = null;
         user.PasswordResetExpiresAt = null;
 

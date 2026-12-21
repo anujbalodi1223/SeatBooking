@@ -17,7 +17,6 @@ export function AuthProvider({ children }) {
 
   const saveAuth = useCallback(
     (data) => {
-      // set before navigating, the next page fetches straight away
       setAuthToken(data?.token ?? null)
       setSavedAuth(data)
     },

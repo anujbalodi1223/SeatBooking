@@ -12,8 +12,7 @@ using SeatBooking.Tests.Fakes;
 
 namespace SeatBooking.Tests;
 
-// Every test gets its own in-memory database with two users and one event:
-// row A = Gold (999), row B = Silver (499), 4 seats each.
+// new in-memory db for every test - 2 users, 1 event (row A Gold, row B Silver)
 public class TestData
 {
     public AppDbContext Db { get; }

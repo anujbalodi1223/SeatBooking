@@ -20,7 +20,7 @@ public class EventCategoryConfiguration : IEntityTypeConfiguration<EventCategory
             .HasForeignKey(c => c.EventId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        // NoAction: deleting an event already removes seats through Event -> Seat
+        // NoAction, seats already deleted with event
         builder.HasMany(c => c.Seats)
             .WithOne(s => s.Category)
             .HasForeignKey(s => s.CategoryId)

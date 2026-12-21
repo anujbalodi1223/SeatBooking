@@ -9,7 +9,6 @@ public class FakePaymentGateway : IPaymentGateway
 
     public bool SignatureIsValid { get; set; } = true;
 
-    // what Razorpay would report as paid for an order
     public Dictionary<string, string> PaidOrders { get; } = new();
 
     public List<string> Refunds { get; } = new();

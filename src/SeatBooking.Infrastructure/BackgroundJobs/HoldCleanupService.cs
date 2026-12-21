@@ -5,7 +5,7 @@ using SeatBooking.Application.Bookings;
 
 namespace SeatBooking.Infrastructure.BackgroundJobs;
 
-// Puts seats back on sale when a 10 minute hold runs out without payment
+// releases seats when 10 min hold expires without payment
 public class HoldCleanupService : BackgroundService
 {
     private static readonly TimeSpan Interval = TimeSpan.FromSeconds(30);

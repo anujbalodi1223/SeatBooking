@@ -70,7 +70,7 @@ public class EmailTemplates
         return new EmailMessage(email, "Your SeatBooking password was changed", body);
     }
 
-    // a full width block link fits any card width, an inline link with padding overflows when the text wraps
+    // full width button, inline one was going outside the card on mobile
     private static string Button(string url, string text) => $"""
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:24px 0">
           <tr>

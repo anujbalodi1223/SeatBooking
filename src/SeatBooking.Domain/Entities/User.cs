@@ -10,7 +10,7 @@ public class User
 
     public string Role { get; set; } = Roles.User;
 
-    // only a SHA-256 hash of the reset token is stored, the token itself is only in the email
+    // only hash of reset token saved, real token goes in email
     public string? PasswordResetTokenHash { get; set; }
     public DateTime? PasswordResetExpiresAt { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
